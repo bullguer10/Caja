@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cierre de caja</title>
+<link rel="icon" href="logo.png">
+<meta name="claude:search" content="Aplicación de cierre de caja diario para un restaurante pequeño. El equipo registra ventas por medio de pago, venta de chorizos con abonos, billetes, monedas y otros gastos, y la página calcula si la caja cuadra, falta o sobra. Parecido a un arqueo de caja.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#241c15;--mu:#6f6256;--bd:#e3d9cc;--ac:#c2410c;--acx:#fff;--ok:#15803d;--bad:#b91c1c;--okb:#dcfce7;--badb:#fee2e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120e;--card:#221b15;--tx:#f3ece4;--mu:#a89a8b;--bd:#3a2f26;--ac:#f97316;--acx:#1a0e05;--ok:#4ade80;--bad:#f87171;--okb:#12301d;--badb:#3b1616}}
+:root[data-theme="dark"]{--bg:#17120e;--card:#221b15;--tx:#f3ece4;--mu:#a89a8b;--bd:#3a2f26;--ac:#f97316;--acx:#1a0e05;--ok:#4ade80;--bad:#f87171;--okb:#12301d;--badb:#3b1616}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 80px}
+[hidden]{display:none!important}
+h1{font-family:var(--fh);font-weight:400;font-size:1.7rem;margin:8px 0 2px}h2{font-size:1.05rem;margin:0 0 10px}h3{font-size:.9rem;margin:12px 0 2px;color:var(--ac)}
+.mu{color:var(--mu);font-size:.85rem}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:.85rem;color:var(--mu);margin:8px 0 3px}
+input,select{width:100%;padding:11px 12px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.r{display:flex;gap:8px;align-items:center;margin:6px 0}.r>*{flex:1;min-width:0}.r>.s{flex:0 0 auto}
+.bill{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.bill b{font-weight:600}.bill span{text-align:right;color:var(--mu)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:10px 14px}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700;width:100%;padding:14px;font-size:1.05rem}
+button.p:disabled{opacity:.45;cursor:not-allowed}
+button.x{flex:0 0 auto;padding:8px 11px;color:var(--bad)}
+.tg{display:flex;gap:8px}.tg button{flex:1}.tg button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+.cc{border:1px dashed var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.bal{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:.9rem;font-weight:600}
+.ok{background:var(--okb);color:var(--ok)}.bad{background:var(--badb);color:var(--bad)}
+.tot{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)}
+.big{font-size:1.3rem;font-weight:800;text-align:center;padding:14px;border-radius:12px;margin:12px 0}
+:root{--fh:"Bernier","Bernier Regular",system-ui,sans-serif}
+#sp{position:fixed;inset:0;z-index:99;background:var(--ac);color:var(--acx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}#sp.out{opacity:0;pointer-events:none}
+#sp .lg{font-size:5.5rem;line-height:1;}#sp .fh{font-family:var(--fh);font-size:2rem}
+@keyframes jp{to{transform:translateY(-14px)}}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+.tt{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--tx);color:var(--bg);font-weight:800;font-size:1.15rem}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0}summary{cursor:pointer}
+.okt{color:var(--ok);font-weight:700}.badt{color:var(--bad);font-weight:700}
+#sp img{width:min(55vw,240px);filter:invert(1)}
+.hd{width:46px;vertical-align:middle;margin-right:8px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .hd{filter:invert(1)}}
+#lock{max-width:340px;margin:40px auto;text-align:center}#lock img{width:130px;margin-bottom:6px}
+.dn{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.dn>div{width:76px;height:76px;border-radius:50%;background:var(--card)}
+.ch{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lg2{flex:1;min-width:190px}
+.lr{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.9rem}.lr i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}.lr span{flex:1}
+.br{margin:8px 0;font-size:.9rem}.br p{margin:0;display:flex;justify-content:space-between;gap:8px}.br>div{height:10px;border-radius:5px;background:var(--bd);overflow:hidden;margin-top:3px}.br>div>div{height:100%;background:var(--ac)}
+.cols{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:8px}.cols div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp>div{background:var(--bg);border-radius:10px;padding:10px;font-size:.85rem;color:var(--mu)}.kp b{display:block;font-size:1.15rem;color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="sp"><img src="logo.png" alt=""><div class="fh">Cierre de caja</div></div>
+<main>
+<h1><img class="hd" src="logo.png" alt="">Cierre de caja</h1>
+<div class="mu" id="mode"></div>
+<section id="lock"><img src="logo.png" alt=""><h2>Ingresa tu PIN</h2><input id="lp" type="password" autocomplete="off" placeholder="PIN"><button class="p" id="lb" style="margin-top:12px">Entrar</button><div id="lm" class="mu" style="margin-top:8px"></div></section>
+<div class="tabs" id="tabs" hidden><button id="t1" class="on">Cierre de caja</button><button id="t2">Registros</button><button id="t3">Dashboard</button></div>
+<div id="form"></div>
+<div id="reg" hidden></div>
+<div id="dash" hidden></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DEN=[100000,50000,20000,10000,5000,2000];
+const MED=['En Efectivo','Daviplata','Nequi','Tarjeta','Quedo Debiendo'];
+const fm=n=>(n<0?'-':'')+'$ '+Math.abs(n||0).toLocaleString('es-CO');
+const num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fd=f=>f?f.split('-').reverse().join('/'):'';
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x==='class')e.className=a[x];else e[x]=a[x]}k.flat().forEach(c=>e.append(c));return e}
+let s,db=null,uid=null,recs=[],fechas=new Set(),isEd=false,full=[],mesSel='',confirmOv=false;
+const LS='cierres_v1';
+const fresh=()=>({fecha:'',ef:0,ne:0,da:0,ta:0,cc:false,ccs:[],bill:{},mon:0,base:120000,ant:0,caja:120000,otros:[],an:{}});
+function mi(o,k,cb){const i=h('input',{type:'text',inputMode:'numeric',placeholder:'0',value:o[k]?o[k].toLocaleString('es-CO'):''});
+ i.oninput=()=>{o[k]=num(i.value);dirty();cb&&cb()};
+ i.onblur=()=>{i.value=o[k]?o[k].toLocaleString('es-CO'):''};return i}
+function ti(o,k,ph){const i=h('input',{type:'text',placeholder:ph||'',value:o[k]||''});i.oninput=()=>{o[k]=i.value;dirty()};return i}
+function fld(l,el){return h('div',null,h('label',null,l),el)}
+function sec(t,...k){return h('section',null,h('h2',null,t),...k)}
+const ccTot=()=>sum(s.ccs.map(c=>c.val||0));
+const ccBy=m=>sum(s.ccs.map(c=>sum(c.ab.filter(a=>a.m===m).map(a=>a.v||0))));
+const cardBal=c=>(c.val||0)-sum(c.ab.map(a=>a.v||0));
+const billTot=()=>sum(DEN.map(d=>d*(s.bill[d]||0)));
+const otrosTot=()=>sum(s.otros.map(o=>o.v||0));
+function prevRec(){const l=[...recs].sort((a,b)=>a.fecha<b.fecha?1:-1);return (s.fecha&&l.find(r=>r.fecha<s.fecha))||(!s.fecha?l[0]:null)||null}
+function dirty(){confirmOv=false;if($('res'))$('res').hidden=true;live()}
+function live(){
+ const bt=$('bt');if(bt)bt.textContent=fm(billTot());
+ DEN.forEach(d=>{const e=$('d'+d);if(e)e.textContent=fm(d*(s.bill[d]||0))});
+ s.ccs.forEach(c=>{if(!c._b)return;const b=cardBal(c);c._b.className='bal '+(b===0?'ok':'bad');
+  c._b.textContent=b===0?'✓ Subcuenta cuadrada':(b>0?'Falta registrar abonos por '+fm(b):'Los abonos exceden la venta por '+fm(-b))});
+ const p=prevRec();s.ant=p?p.mon:0;s.caja=s.base+s.ant;
+ const ca=$('ant');if(ca)ca.textContent=p?'+ Monedas del cierre del '+fd(p.fecha)+': '+fm(p.mon):'No hay cierre anterior registrado';
+ const ct=$('cajat');if(ct)ct.textContent=fm(s.caja);
+ const fw=$('fw');if(fw){fw.hidden=!fechas.has(s.fecha);fw.textContent='Ya existe un cierre guardado del '+fd(s.fecha)+'. No se puede cerrar ese día otra vez. Si hubo un error, avisa a un socio.'}
+ const pw=$('pw'),a=s.an;if(pw)pw.hidden=!(a.ped&&(a.mesa||0)+(a.llev||0)+(a.dom||0)!==a.ped);
+ const ob=$('addo');if(ob)ob.hidden=s.otros.length>=10}
+function build(){
+ const f=$('form');f.textContent='';
+ const fi=h('input',{type:'date',value:s.fecha});fi.oninput=()=>{s.fecha=fi.value;dirty()};
+ f.append(sec('Fecha del cierre',fld('Día que se está cerrando',fi),h('div',{id:'fw',class:'bal bad',hidden:true})));
+ f.append(sec('Ventas del día',h('div',{class:'g'},fld('Efectivo',mi(s,'ef')),fld('Nequi',mi(s,'ne')),fld('Daviplata',mi(s,'da')),fld('Tarjeta',mi(s,'ta')))));
+ const cb=h('div',{id:'ccb'});
+ const yes=h('button',{textContent:'Sí'}),no=h('button',{textContent:'No'});
+ const tg=()=>{yes.className=s.cc?'on':'';no.className=s.cc?'':'on'};
+ yes.onclick=()=>{s.cc=true;if(!s.ccs.length)s.ccs.push(newCC());tg();rcc();dirty()};
+ no.onclick=()=>{s.cc=false;s.ccs=[];tg();rcc();dirty()};tg();
+ f.append(sec('Venta de chorizos crudos (CC)',h('label',null,'¿Se vendieron CC hoy?'),h('div',{class:'tg'},yes,no),cb));
+ const bl=h('div');DEN.forEach(d=>bl.append(h('div',{class:'bill'},h('b',null,fm(d).replace('$ ','$')),mi(s.bill,d),h('span',{id:'d'+d}))));
+ f.append(sec('Billetes (cantidad de cada uno)',bl,h('div',{class:'tot'},h('b',null,'Total billetes'),h('b',{id:'bt'}))));
+ f.append(sec('Monedas (valor total)',mi(s,'mon')));
+ f.append(sec('Caja inicial',fld('Base para dar vueltas (editable)',mi(s,'base')),h('div',{class:'mu',id:'ant',style:'margin:8px 0'}),h('div',{class:'tot'},h('b',null,'Caja inicial total'),h('b',{id:'cajat'}))));
+ const ol=h('div',{id:'ol'});
+ f.append(sec('Otros (compras, gastos, préstamos)',ol,h('button',{id:'addo',textContent:'+ Agregar otro',onclick:()=>{s.otros.push({v:0,c:''});ro();dirty()}})));
+ const an=h('div',{class:'g'});AN.forEach(x=>an.append(fld(x[1],mi(s.an,x[0]))));
+ f.append(sec('Análisis de ventas del día',an,h('div',{id:'pw',class:'bal bad',hidden:true,textContent:'Mesa + llevar + domicilio no suma el total de pedidos.'})));
+ f.append(h('button',{class:'p',textContent:'Calcular resultado',onclick:calc}),h('div',{id:'res',hidden:true}));
+ rcc();ro();live()}
+const newCC=()=>({cli:'',cant:0,val:0,ab:[{m:'En Efectivo',v:0}],com:''});
+function rcc(){const b=$('ccb');b.textContent='';if(!s.cc)return;
+ s.ccs.forEach((c,i)=>{
+  const ab=h('div');
+  c.ab.forEach((a,j)=>{const sel=h('select',null,MED.map(m=>h('option',{value:m,textContent:m,selected:m===a.m})));sel.onchange=()=>{a.m=sel.value;dirty()};
+   ab.append(h('div',{class:'r'},sel,mi(a,'v'),h('button',{class:'x s',textContent:'✕',onclick:()=>{c.ab.splice(j,1);rcc();dirty()}})))});
+  c._b=h('div',{class:'bal'});
+  b.append(h('div',{class:'cc'},h('b',null,'Cliente '+(i+1)),fld('Cliente',ti(c,'cli')),h('div',{class:'g'},fld('Cantidad de CC entregados',mi(c,'cant')),fld('$ Venta',mi(c,'val',live))),
+   h('label',null,'Abonos'),ab,h('button',{textContent:'+ Abono',onclick:()=>{c.ab.push({m:'En Efectivo',v:0});rcc();dirty()}}),
+   fld('Comentario',ti(c,'com')),c._b,
+   h('button',{class:'x',style:'margin-top:8px',textContent:'Quitar cliente',onclick:()=>{s.ccs.splice(i,1);if(!s.ccs.length)s.cc=false,build();else rcc();dirty()}})))});
+ b.append(h('button',{textContent:'+ Agregar otro cliente de CC',onclick:()=>{s.ccs.push(newCC());rcc();dirty()}}));live()}
+function ro(){const l=$('ol');l.textContent='';
+ s.otros.forEach((o,i)=>l.append(h('div',{class:'r'},mi(o,'v'),ti(o,'c','Comentario'),h('button',{class:'x s',textContent:'✕',onclick:()=>{s.otros.splice(i,1);ro();dirty()}}))));live()}
+function calc(){
+ const r=$('res');r.textContent='';r.hidden=false;
+ if(!s.fecha){r.append(h('div',{class:'big bad',textContent:'Falta indicar la fecha del cierre.'}));return}
+ if(fechas.has(s.fecha)){r.append(h('div',{class:'big bad',textContent:'Ya existe un cierre de esa fecha. No se puede cerrar ese día otra vez.'}));return}
+ const ventas=s.ef+s.ne+s.da+s.ta+ccTot(),teoria=ventas+s.caja;
+ const real=billTot()+s.mon+s.ne+s.da+s.ta+ccBy('Nequi')+ccBy('Daviplata')+ccBy('Tarjeta')+ccBy('Quedo Debiendo')+otrosTot();
+ const dif=real-teoria,bad=s.ccs.filter(c=>cardBal(c)!==0).length,ok=dif===0&&!bad;
+ const row=(a,b)=>h('div',{class:'tot'},h('span',null,a),h('b',null,b));
+ r.append(h('section',null,h('h2',null,'Resultado del '+fd(s.fecha)),
+  row('Ventas del día (4 medios + CC)',fm(ventas)),row('+ Caja inicial',fm(s.caja)),
+  h('div',{class:'tt'},h('span',null,'TOTAL ESPERADO'),h('span',null,fm(teoria))),
+  row('Billetes + monedas',fm(billTot()+s.mon)),row('Nequi, Daviplata y tarjeta (incl. CC)',fm(s.ne+s.da+s.ta+ccBy('Nequi')+ccBy('Daviplata')+ccBy('Tarjeta'))),
+  row('CC que quedó debiendo',fm(ccBy('Quedo Debiendo'))),row('Otros',fm(otrosTot())),
+  h('div',{class:'tt'},h('span',null,'TOTAL CONTADO'),h('span',null,fm(real))),
+  h('div',{class:'big '+(dif===0?'ok':'bad'),textContent:dif===0?'✓ La caja cuadra':(dif<0?'Faltan '+fm(-dif):'Sobran '+fm(dif))}),
+  bad?h('div',{class:'bal bad',textContent:'Hay '+bad+' subcuenta(s) de CC que no cuadran con sus abonos.'}):'',
+  h('button',{id:'sv',class:'p',disabled:!ok,textContent:ok?'Guardar cierre':'Corrige los valores para poder guardar',onclick:()=>save(ventas,teoria,real,dif)})))}
+const AN=[['ham','Hamburguesas vendidas'],['per','Perros vendidos'],['sal','Salchipapas vendidas'],['cho','Chorizos vendidos'],['are','Arepas vendidas'],['ped','Total de pedidos'],['mesa','Para la mesa'],['llev','Para llevar'],['dom','Domicilios']];
+const SB_URL='https://valiytnjtijvlczlvgmn.supabase.co',SB_KEY='sb_publishable_MqdOuFltC6eQbFoUQIXjfw_eWlI27Gl';
+let PIN='';
+async function rpc(fn,b){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function save(v,t,r,d){
+ const b=$('sv');b.disabled=true;b.textContent='Guardando…';
+ const rec={fecha:s.fecha,base:s.base,ant:s.ant,ef:s.ef,ne:s.ne,da:s.da,ta:s.ta,ccs:s.ccs.map(c=>({cli:c.cli,cant:c.cant,val:c.val,ab:c.ab,com:c.com})),bill:s.bill,mon:s.mon,caja:s.caja,otros:s.otros,an:s.an,ventas:v,teoria:t,real:r,dif:d,ts:Date.now()};
+ try{await rpc('guardar_cierre',{p:PIN,f:rec.fecha,m:rec.mon,d:rec});
+  recs.push({fecha:rec.fecha,mon:rec.mon});fechas.add(rec.fecha);
+  $('res').textContent='';$('res').append(h('div',{class:'big ok',textContent:'✓ Cierre del '+fd(rec.fecha)+' guardado'}),h('button',{class:'p',textContent:'Nuevo cierre',onclick:()=>{s=fresh();build();scrollTo(0,0)}}))
+ }catch(e){try{recs=await rpc('fechas_cerradas',{p:PIN});fechas=new Set(recs.map(x=>x.fecha))}catch(z){}
+  if(fechas.has(rec.fecha)){live();calc()}else{b.disabled=false;b.textContent='No se pudo guardar. Intenta de nuevo'}}}
+function tab(n){$('form').hidden=n!==1;$('reg').hidden=n!==2;$('dash').hidden=n!==3;[1,2,3].forEach(i=>$('t'+i).className=n===i?'on':'');if(n>1&&!full.length)loadReg()}
+async function loadReg(){try{full=await rpc('leer_cierres',{p:PIN})}catch(e){$('reg').textContent='No se pudieron cargar los registros.';return}renderReg();renderDash()}
+const cct=r=>sum((r.ccs||[]).map(c=>c.val||0)),oto=r=>sum((r.otros||[]).map(o=>o.v||0));
+const trow=(a,b)=>h('div',{class:'tot'},h('span',null,a),h('b',null,b));
+const COL=['#c2410c','#0e7490','#7c3aed','#15803d','#ca8a04','#be185d'];
+const pc=(v,t)=>(t?(v/t*100).toFixed(1):'0.0')+'%';
+const abm=(r,m)=>sum((r.ccs||[]).map(c=>sum((c.ab||[]).filter(a=>a.m===m).map(a=>a.v||0))));
+function dist(it){const t=sum(it.map(x=>x[1])),T=t||1;let a=0;
+ const g=it.map((x,i)=>{const e=a+x[1]/T*100,c=COL[i%6]+' '+a+'% '+e+'%';a=e;return c}).join(',');
+ return h('div',{class:'ch'},h('div',{class:'dn',style:'background:conic-gradient('+(t?g:'var(--bd) 0 100%')+')'},h('div')),
+  h('div',{class:'lg2'},it.map((x,i)=>h('div',{class:'lr'},h('i',{style:'background:'+COL[i%6]}),h('span',null,x[0]),h('b',null,pc(x[1],t)),h('span',{class:'mu',style:'flex:0 0 auto;text-align:right',textContent:x[2]||''})))))}
+function bars(it,f){const m=Math.max(1,...it.map(x=>x[1]));return h('div',null,it.map(x=>h('div',{class:'br'},h('p',null,h('span',null,x[0]),h('b',null,f?f(x[1]):String(x[1]))),h('div',null,h('div',{style:'width:'+(x[1]/m*100)+'%'})))))}
+function lista(){return full.filter(r=>!mesSel||r.fecha.startsWith(mesSel)).sort((a,b)=>a.fecha<b.fecha?1:-1)}
+function barra(el){const ms=[...new Set(full.map(r=>r.fecha.slice(0,7)))].sort().reverse();
+ const sel=h('select',null,h('option',{value:'',textContent:'Todos los meses'}),ms.map(m=>h('option',{value:m,textContent:m.split('-').reverse().join('/'),selected:m===mesSel})));
+ sel.onchange=()=>{mesSel=sel.value;renderReg();renderDash()};
+ el.append(h('div',{class:'r'},sel,h('button',{class:'s',textContent:'↻ Actualizar',onclick:loadReg}),h('button',{class:'s',textContent:'⬇ CSV',onclick:()=>csv(lista())})))}
+function renderReg(){const el=$('reg');el.textContent='';barra(el);
+ const l=lista(),T=f=>sum(l.map(f)),dd=it=>it.map(x=>[x[0],x[1],fm(x[1])]);
+ el.append(h('section',null,h('h2',null,'Resumen · '+l.length+' día(s)'),trow('Ventas totales',fm(T(r=>r.ventas))),trow('Efectivo',fm(T(r=>r.ef))),trow('Nequi',fm(T(r=>r.ne))),trow('Daviplata',fm(T(r=>r.da))),trow('Tarjeta',fm(T(r=>r.ta))),trow('Chorizos (CC)',fm(T(cct))),trow('Otros',fm(T(oto)))));
+ el.append(h('section',null,h('h2',null,'% de las ventas totales'),dist(dd([['Efectivo',T(r=>r.ef)],['Nequi',T(r=>r.ne)],['Daviplata',T(r=>r.da)],['Tarjeta',T(r=>r.ta)],['Chorizos (CC)',T(cct)]]))));
+ const K={'En Efectivo':'ef',Nequi:'ne',Daviplata:'da',Tarjeta:'ta'};
+ el.append(h('section',null,h('h2',null,'Por qué medio nos pagan'),dist(dd(MED.map(m=>[m==='Quedo Debiendo'?'Quedó debiendo (CC)':m,T(r=>(K[m]?r[K[m]]:0)+abm(r,m))]))),h('div',{class:'mu',style:'margin-top:8px',textContent:'Incluye los abonos de las ventas de chorizos (CC) en cada medio.'})));
+ l.forEach(r=>el.append(det(r)));if(!l.length)el.append(h('div',{class:'mu',textContent:'Aún no hay cierres guardados.'}))}
+function renderDash(){const el=$('dash');el.textContent='';barra(el);const l=lista();
+ if(!l.length){el.append(h('div',{class:'mu',textContent:'Aún no hay cierres guardados.'}));return}
+ const A=l.filter(r=>r.an&&r.an.ped>0),S=k=>sum(l.map(r=>(r.an||{})[k]||0)),n=l.length,ped=S('ped'),sv=r=>r.ef+r.ne+r.da+r.ta;
+ const kp=[['Días registrados',n],['Ventas por día',fm(Math.round(sum(l.map(r=>r.ventas))/n))],['Pedidos por día',A.length?(sum(A.map(r=>r.an.ped))/A.length).toFixed(1):'—'],['Ticket promedio',A.length?fm(Math.round(sum(A.map(sv))/sum(A.map(r=>r.an.ped)))):'—']];
+ el.append(h('section',null,h('h2',null,'Resumen'),h('div',{class:'kp'},kp.map(x=>h('div',null,x[0],h('b',null,String(x[1])))))));
+ el.append(h('section',null,h('h2',null,'Productos vendidos'),bars(AN.slice(0,5).map(x=>[x[1],S(x[0])]),v=>v+' ('+(v/Math.max(1,A.length)).toFixed(1)+'/día)')));
+ el.append(h('section',null,h('h2',null,'Tipo de pedido'),dist([['Mesa',S('mesa')],['Para llevar',S('llev')],['Domicilio',S('dom')]].map(x=>[x[0],x[1],x[1]+' pedidos']))));
+ const W=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],wd=W.map((w,i)=>{const x=l.filter(r=>new Date(r.fecha+'T12:00:00').getDay()===i);return[w,x.length?Math.round(sum(x.map(r=>r.ventas))/x.length):0]});
+ el.append(h('section',null,h('h2',null,'Venta promedio por día de la semana'),bars(wd,fm)));
+ const u=l.slice(0,30).reverse(),mx=Math.max(1,...u.map(r=>r.ventas));
+ el.append(h('section',null,h('h2',null,'Ventas por día (últimos '+u.length+')'),h('div',{class:'cols'},u.map(r=>h('div',{title:fd(r.fecha)+': '+fm(r.ventas),style:'height:'+(r.ventas/mx*100)+'%'}))),h('div',{class:'mu',style:'display:flex;justify-content:space-between;margin-top:4px'},h('span',null,fd(u[0].fecha)),h('span',null,fd(u[u.length-1].fecha)))))}
+function det(r){
+ const d=h('details',null,h('summary',null,h('b',null,fd(r.fecha)),' · Ventas '+fm(r.ventas)+' · ',h('span',{class:r.dif===0?'okt':'badt',textContent:r.dif===0?'Cuadró':fm(r.dif)})));
+ d.append(h('h3',null,'Ventas'),trow('Efectivo',fm(r.ef)),trow('Nequi',fm(r.ne)),trow('Daviplata',fm(r.da)),trow('Tarjeta',fm(r.ta)));
+ (r.ccs||[]).forEach(c=>{d.append(h('h3',null,'CC · '+(c.cli||'Sin nombre')),trow('Cantidad entregada',String(c.cant||0)),trow('Venta',fm(c.val)));(c.ab||[]).forEach(a=>d.append(trow('Abono · '+a.m,fm(a.v))));if(c.com)d.append(h('div',{class:'mu',textContent:'“'+c.com+'”'}))});
+ d.append(h('h3',null,'Billetes'));DEN.forEach(n=>{if(r.bill&&r.bill[n])d.append(trow(fm(n)+' × '+r.bill[n],fm(n*r.bill[n])))});
+ d.append(trow('Monedas',fm(r.mon)),h('h3',null,'Caja inicial'),trow('Base',fm(r.base)),trow('Monedas del cierre anterior',fm(r.ant)),trow('Caja inicial total',fm(r.caja)));
+ if((r.otros||[]).length){d.append(h('h3',null,'Otros'));r.otros.forEach(o=>d.append(trow(o.c||'Sin comentario',fm(o.v))))}
+ if(r.an&&Object.keys(r.an).length){d.append(h('h3',null,'Análisis de ventas'));AN.forEach(x=>d.append(trow(x[1],String(r.an[x[0]]||0))))}
+ d.append(h('h3',null,'Totales'),trow('Total esperado',fm(r.teoria)),trow('Total contado',fm(r.real)),trow('Diferencia',fm(r.dif)),h('div',{class:'mu',style:'margin-top:8px',textContent:'Guardado el '+new Date(r.ts).toLocaleString('es-CO')}));
+ return d}
+function csv(l){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const rows=[['Fecha','Ventas','Efectivo','Nequi','Daviplata','Tarjeta','CC','Otros','Billetes','Monedas','Caja inicial','Total esperado','Total contado','Diferencia',...AN.map(x=>x[1])]];
+ l.slice().sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(r=>rows.push([r.fecha,r.ventas,r.ef,r.ne,r.da,r.ta,cct(r),oto(r),sum(DEN.map(n=>n*((r.bill||{})[n]||0))),r.mon,r.caja,r.teoria,r.real,r.dif,...AN.map(x=>(r.an||{})[x[0]]||0)]));
+ h('a',{href:URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(q).join(';')).join('\n')],{type:'text/csv'})),download:'cierres.csv'}).click()}
+async function entrar(pin){const m=$('lm');m.textContent='Verificando…';
+ try{const rol=await rpc('rol',{p:pin});
+  if(!rol){m.textContent='PIN incorrecto';try{localStorage.removeItem('pin')}catch(e){}return}
+  PIN=pin;isEd=rol==='socio';try{localStorage.setItem('pin',pin)}catch(e){}
+  recs=await rpc('fechas_cerradas',{p:PIN});fechas=new Set(recs.map(r=>r.fecha));
+  $('lock').hidden=true;$('tabs').hidden=!isEd;$('form').hidden=false;
+  $('mode').textContent=isEd?'Sesión de socio · ':'Sesión de caja · ';
+  $('mode').append(h('a',{href:'#',textContent:'Salir',onclick:e=>{e.preventDefault();try{localStorage.removeItem('pin')}catch(z){}location.reload()}}));live()
+ }catch(e){m.textContent='No se pudo conectar. Revisa la conexión a internet.'}}
+function init(){$('form').hidden=true;
+ if(SB_URL.includes('PEGA')){$('lm').textContent='Falta configurar la conexión (ver LEEME).';return}
+ $('lb').onclick=()=>entrar($('lp').value.trim());$('lp').onkeydown=e=>{if(e.key==='Enter')entrar($('lp').value.trim())};
+ [1,2,3].forEach(i=>$('t'+i).onclick=()=>tab(i));
+ let p=null;try{p=localStorage.getItem('pin')}catch(e){}if(p)entrar(p)}
+s=fresh();build();init();
+setTimeout(()=>{$('sp').classList.add('out');setTimeout(()=>$('sp').remove(),500)},1800);
+</script>
+</body>
+</html>
