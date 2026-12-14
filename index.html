@@ -36,7 +36,7 @@ button.x{flex:0 0 auto;padding:8px 11px;color:var(--bad)}
 .big{font-size:1.3rem;font-weight:800;text-align:center;padding:14px;border-radius:12px;margin:12px 0}
 :root{--fh:"Bernier","Bernier Regular",system-ui,sans-serif}
 #sp{position:fixed;inset:0;z-index:99;background:var(--ac);color:var(--acx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}#sp.out{opacity:0;pointer-events:none}
-#sp .lg{font-size:5.5rem;line-height:1;}#sp .fh{font-family:var(--fh);font-size:2rem}
+#sp .lg{font-size:5.5rem;line-height:1;}#sp .fh{font-family:var(--fh);font-size:2rem;font-weight:700;color:#fff}
 @keyframes jp{to{transform:translateY(-14px)}}
 .tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
 .tt{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--tx);color:var(--bg);font-weight:800;font-size:1.15rem}
@@ -52,6 +52,7 @@ details{background:var(--card);border:1px solid var(--bd);border-radius:12px;pad
 .br{margin:8px 0;font-size:.9rem}.br p{margin:0;display:flex;justify-content:space-between;gap:8px}.br>div{height:10px;border-radius:5px;background:var(--bd);overflow:hidden;margin-top:3px}.br>div>div{height:100%;background:var(--ac)}
 .cols{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:8px}.cols div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px}
 .kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp>div{background:var(--bg);border-radius:10px;padding:10px;font-size:.85rem;color:var(--mu)}.kp b{display:block;font-size:1.15rem;color:var(--tx)}
+.r>.sb{width:50px;font-size:1.4rem;font-weight:700;padding:8px 0}.st input{text-align:center}
 </style>
 </head>
 <body>
@@ -72,6 +73,7 @@ const MED=['En Efectivo','Daviplata','Nequi','Tarjeta','Quedo Debiendo'];
 const fm=n=>(n<0?'-':'')+'$ '+Math.abs(n||0).toLocaleString('es-CO');
 const num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
 const sum=a=>a.reduce((x,y)=>x+y,0);
+const vd=r=>r.ef+r.ne+r.da+r.ta;
 const fd=f=>f?f.split('-').reverse().join('/'):'';
 function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x==='class')e.className=a[x];else e[x]=a[x]}k.flat().forEach(c=>e.append(c));return e}
 let s,db=null,uid=null,recs=[],fechas=new Set(),isEd=false,full=[],mesSel='',confirmOv=false;
@@ -80,6 +82,12 @@ const fresh=()=>({fecha:'',ef:0,ne:0,da:0,ta:0,cc:false,ccs:[],bill:{},mon:0,bas
 function mi(o,k,cb){const i=h('input',{type:'text',inputMode:'numeric',placeholder:'0',value:o[k]?o[k].toLocaleString('es-CO'):''});
  i.oninput=()=>{o[k]=num(i.value);dirty();cb&&cb()};
  i.onblur=()=>{i.value=o[k]?o[k].toLocaleString('es-CO'):''};return i}
+function st(o,k){const i=h('input',{id:'i_'+k,type:'text',inputMode:'numeric',placeholder:'0',value:o[k]?o[k].toLocaleString('es-CO'):''});
+ const show=()=>{i.value=o[k]?o[k].toLocaleString('es-CO'):''};
+ const side=()=>{if(k==='ped')s.pm=true;else if(!s.pm&&['mesa','llev','dom'].includes(k)){o.ped=(o.mesa||0)+(o.llev||0)+(o.dom||0);const p=$('i_ped');if(p)p.value=o.ped?o.ped.toLocaleString('es-CO'):''}};
+ const b=d=>h('button',{type:'button',class:'s sb',textContent:d>0?'+':'−',onclick:()=>{o[k]=Math.max(0,(o[k]||0)+d);show();side();dirty()}});
+ i.oninput=()=>{o[k]=num(i.value);side();dirty()};i.onblur=show;
+ return h('div',{class:'r st'},b(-1),i,b(1))}
 function ti(o,k,ph){const i=h('input',{type:'text',placeholder:ph||'',value:o[k]||''});i.oninput=()=>{o[k]=i.value;dirty()};return i}
 function fld(l,el){return h('div',null,h('label',null,l),el)}
 function sec(t,...k){return h('section',null,h('h2',null,t),...k)}
@@ -99,13 +107,14 @@ function live(){
  const ca=$('ant');if(ca)ca.textContent=p?'+ Monedas del cierre del '+fd(p.fecha)+': '+fm(p.mon):'No hay cierre anterior registrado';
  const ct=$('cajat');if(ct)ct.textContent=fm(s.caja);
  const fw=$('fw');if(fw){fw.hidden=!fechas.has(s.fecha);fw.textContent='Ya existe un cierre guardado del '+fd(s.fecha)+'. No se puede cerrar ese día otra vez. Si hubo un error, avisa a un socio.'}
+ const vt=$('vdt');if(vt)vt.textContent=fm(vd(s));
  const pw=$('pw'),a=s.an;if(pw)pw.hidden=!(a.ped&&(a.mesa||0)+(a.llev||0)+(a.dom||0)!==a.ped);
  const ob=$('addo');if(ob)ob.hidden=s.otros.length>=10}
 function build(){
  const f=$('form');f.textContent='';
  const fi=h('input',{type:'date',value:s.fecha});fi.oninput=()=>{s.fecha=fi.value;dirty()};
  f.append(sec('Fecha del cierre',fld('Día que se está cerrando',fi),h('div',{id:'fw',class:'bal bad',hidden:true})));
- f.append(sec('Ventas del día',h('div',{class:'g'},fld('Efectivo',mi(s,'ef')),fld('Nequi',mi(s,'ne')),fld('Daviplata',mi(s,'da')),fld('Tarjeta',mi(s,'ta')))));
+ f.append(sec('Ventas del día (por medio de pago)',h('div',{class:'g'},fld('Pagos en efectivo',mi(s,'ef')),fld('Pagos por Nequi',mi(s,'ne')),fld('Pagos por Daviplata',mi(s,'da')),fld('Pagos con tarjeta',mi(s,'ta'))),h('div',{class:'mu',textContent:'Lo que los clientes pagaron en cada medio durante el día, no lo que hay en la caja. Los billetes se cuentan más abajo.'}),h('div',{class:'tot'},h('b',null,'Total ventas del día'),h('b',{id:'vdt'}))));
  const cb=h('div',{id:'ccb'});
  const yes=h('button',{textContent:'Sí'}),no=h('button',{textContent:'No'});
  const tg=()=>{yes.className=s.cc?'on':'';no.className=s.cc?'':'on'};
@@ -118,7 +127,7 @@ function build(){
  f.append(sec('Caja inicial',fld('Base para dar vueltas (editable)',mi(s,'base')),h('div',{class:'mu',id:'ant',style:'margin:8px 0'}),h('div',{class:'tot'},h('b',null,'Caja inicial total'),h('b',{id:'cajat'}))));
  const ol=h('div',{id:'ol'});
  f.append(sec('Otros (compras, gastos, préstamos)',ol,h('button',{id:'addo',textContent:'+ Agregar otro',onclick:()=>{s.otros.push({v:0,c:''});ro();dirty()}})));
- const an=h('div',{class:'g'});AN.forEach(x=>an.append(fld(x[1],mi(s.an,x[0]))));
+ const an=h('div');AN.forEach(x=>an.append(fld(x[1],st(s.an,x[0]))));
  f.append(sec('Análisis de ventas del día',an,h('div',{id:'pw',class:'bal bad',hidden:true,textContent:'Mesa + llevar + domicilio no suma el total de pedidos.'})));
  f.append(h('button',{class:'p',textContent:'Calcular resultado',onclick:calc}),h('div',{id:'res',hidden:true}));
  rcc();ro();live()}
@@ -145,12 +154,12 @@ function calc(){
  const dif=real-teoria,bad=s.ccs.filter(c=>cardBal(c)!==0).length,ok=dif===0&&!bad;
  const row=(a,b)=>h('div',{class:'tot'},h('span',null,a),h('b',null,b));
  r.append(h('section',null,h('h2',null,'Resultado del '+fd(s.fecha)),
-  row('Ventas del día (4 medios + CC)',fm(ventas)),row('+ Caja inicial',fm(s.caja)),
+  row('Ventas del día',fm(vd(s))),row('+ Ventas de chorizos (CC)',fm(ccTot())),row('+ Caja inicial',fm(s.caja)),
   h('div',{class:'tt'},h('span',null,'TOTAL ESPERADO'),h('span',null,fm(teoria))),
   row('Billetes + monedas',fm(billTot()+s.mon)),row('Nequi, Daviplata y tarjeta (incl. CC)',fm(s.ne+s.da+s.ta+ccBy('Nequi')+ccBy('Daviplata')+ccBy('Tarjeta'))),
   row('CC que quedó debiendo',fm(ccBy('Quedo Debiendo'))),row('Otros',fm(otrosTot())),
   h('div',{class:'tt'},h('span',null,'TOTAL CONTADO'),h('span',null,fm(real))),
-  h('div',{class:'big '+(dif===0?'ok':'bad'),textContent:dif===0?'✓ La caja cuadra':(dif<0?'Faltan '+fm(-dif):'Sobran '+fm(dif))}),
+  h('div',{class:'big '+(dif<0?'bad':'ok'),textContent:dif===0?'✓ La caja cuadra':(dif<0?'Faltan '+fm(-dif):'Sobran '+fm(dif))}),
   bad?h('div',{class:'bal bad',textContent:'Hay '+bad+' subcuenta(s) de CC que no cuadran con sus abonos.'}):'',
   h('button',{id:'sv',class:'p',disabled:!ok,textContent:ok?'Guardar cierre':'Corrige los valores para poder guardar',onclick:()=>save(ventas,teoria,real,dif)})))}
 const AN=[['ham','Hamburguesas vendidas'],['per','Perros vendidos'],['sal','Salchipapas vendidas'],['cho','Chorizos vendidos'],['are','Arepas vendidas'],['ped','Total de pedidos'],['mesa','Para la mesa'],['llev','Para llevar'],['dom','Domicilios']];
@@ -184,25 +193,25 @@ function barra(el){const ms=[...new Set(full.map(r=>r.fecha.slice(0,7)))].sort()
  el.append(h('div',{class:'r'},sel,h('button',{class:'s',textContent:'↻ Actualizar',onclick:loadReg}),h('button',{class:'s',textContent:'⬇ CSV',onclick:()=>csv(lista())})))}
 function renderReg(){const el=$('reg');el.textContent='';barra(el);
  const l=lista(),T=f=>sum(l.map(f)),dd=it=>it.map(x=>[x[0],x[1],fm(x[1])]);
- el.append(h('section',null,h('h2',null,'Resumen · '+l.length+' día(s)'),trow('Ventas totales',fm(T(r=>r.ventas))),trow('Efectivo',fm(T(r=>r.ef))),trow('Nequi',fm(T(r=>r.ne))),trow('Daviplata',fm(T(r=>r.da))),trow('Tarjeta',fm(T(r=>r.ta))),trow('Chorizos (CC)',fm(T(cct))),trow('Otros',fm(T(oto)))));
- el.append(h('section',null,h('h2',null,'% de las ventas totales'),dist(dd([['Efectivo',T(r=>r.ef)],['Nequi',T(r=>r.ne)],['Daviplata',T(r=>r.da)],['Tarjeta',T(r=>r.ta)],['Chorizos (CC)',T(cct)]]))));
+ el.append(h('section',null,h('h2',null,'Resumen · '+l.length+' día(s)'),trow('Ventas del día',fm(T(r=>vd(r)))),trow('Efectivo',fm(T(r=>r.ef))),trow('Nequi',fm(T(r=>r.ne))),trow('Daviplata',fm(T(r=>r.da))),trow('Tarjeta',fm(T(r=>r.ta))),trow('Chorizos (CC)',fm(T(cct))),trow('Otros',fm(T(oto)))));
+ el.append(h('section',null,h('h2',null,'% por tipo de venta (ventas del día + chorizos CC)'),dist(dd([['Efectivo',T(r=>r.ef)],['Nequi',T(r=>r.ne)],['Daviplata',T(r=>r.da)],['Tarjeta',T(r=>r.ta)],['Chorizos (CC)',T(cct)]]))));
  const K={'En Efectivo':'ef',Nequi:'ne',Daviplata:'da',Tarjeta:'ta'};
  el.append(h('section',null,h('h2',null,'Por qué medio nos pagan'),dist(dd(MED.map(m=>[m==='Quedo Debiendo'?'Quedó debiendo (CC)':m,T(r=>(K[m]?r[K[m]]:0)+abm(r,m))]))),h('div',{class:'mu',style:'margin-top:8px',textContent:'Incluye los abonos de las ventas de chorizos (CC) en cada medio.'})));
  l.forEach(r=>el.append(det(r)));if(!l.length)el.append(h('div',{class:'mu',textContent:'Aún no hay cierres guardados.'}))}
 function renderDash(){const el=$('dash');el.textContent='';barra(el);const l=lista();
  if(!l.length){el.append(h('div',{class:'mu',textContent:'Aún no hay cierres guardados.'}));return}
  const A=l.filter(r=>r.an&&r.an.ped>0),S=k=>sum(l.map(r=>(r.an||{})[k]||0)),n=l.length,ped=S('ped'),sv=r=>r.ef+r.ne+r.da+r.ta;
- const kp=[['Días registrados',n],['Ventas por día',fm(Math.round(sum(l.map(r=>r.ventas))/n))],['Pedidos por día',A.length?(sum(A.map(r=>r.an.ped))/A.length).toFixed(1):'—'],['Ticket promedio',A.length?fm(Math.round(sum(A.map(sv))/sum(A.map(r=>r.an.ped)))):'—']];
+ const kp=[['Días registrados',n],['Ventas por día',fm(Math.round(sum(l.map(r=>vd(r)))/n))],['Pedidos por día',A.length?(sum(A.map(r=>r.an.ped))/A.length).toFixed(1):'—'],['Ticket promedio',A.length?fm(Math.round(sum(A.map(sv))/sum(A.map(r=>r.an.ped)))):'—']];
  el.append(h('section',null,h('h2',null,'Resumen'),h('div',{class:'kp'},kp.map(x=>h('div',null,x[0],h('b',null,String(x[1])))))));
  el.append(h('section',null,h('h2',null,'Productos vendidos'),bars(AN.slice(0,5).map(x=>[x[1],S(x[0])]),v=>v+' ('+(v/Math.max(1,A.length)).toFixed(1)+'/día)')));
  el.append(h('section',null,h('h2',null,'Tipo de pedido'),dist([['Mesa',S('mesa')],['Para llevar',S('llev')],['Domicilio',S('dom')]].map(x=>[x[0],x[1],x[1]+' pedidos']))));
- const W=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],wd=W.map((w,i)=>{const x=l.filter(r=>new Date(r.fecha+'T12:00:00').getDay()===i);return[w,x.length?Math.round(sum(x.map(r=>r.ventas))/x.length):0]});
+ const W=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],wd=W.map((w,i)=>{const x=l.filter(r=>new Date(r.fecha+'T12:00:00').getDay()===i);return[w,x.length?Math.round(sum(x.map(r=>vd(r)))/x.length):0]});
  el.append(h('section',null,h('h2',null,'Venta promedio por día de la semana'),bars(wd,fm)));
- const u=l.slice(0,30).reverse(),mx=Math.max(1,...u.map(r=>r.ventas));
- el.append(h('section',null,h('h2',null,'Ventas por día (últimos '+u.length+')'),h('div',{class:'cols'},u.map(r=>h('div',{title:fd(r.fecha)+': '+fm(r.ventas),style:'height:'+(r.ventas/mx*100)+'%'}))),h('div',{class:'mu',style:'display:flex;justify-content:space-between;margin-top:4px'},h('span',null,fd(u[0].fecha)),h('span',null,fd(u[u.length-1].fecha)))))}
+ const u=l.slice(0,30).reverse(),mx=Math.max(1,...u.map(r=>vd(r)));
+ el.append(h('section',null,h('h2',null,'Ventas por día (últimos '+u.length+')'),h('div',{class:'cols'},u.map(r=>h('div',{title:fd(r.fecha)+': '+fm(vd(r)),style:'height:'+(vd(r)/mx*100)+'%'}))),h('div',{class:'mu',style:'display:flex;justify-content:space-between;margin-top:4px'},h('span',null,fd(u[0].fecha)),h('span',null,fd(u[u.length-1].fecha)))))}
 function det(r){
- const d=h('details',null,h('summary',null,h('b',null,fd(r.fecha)),' · Ventas '+fm(r.ventas)+' · ',h('span',{class:r.dif===0?'okt':'badt',textContent:r.dif===0?'Cuadró':fm(r.dif)})));
- d.append(h('h3',null,'Ventas'),trow('Efectivo',fm(r.ef)),trow('Nequi',fm(r.ne)),trow('Daviplata',fm(r.da)),trow('Tarjeta',fm(r.ta)));
+ const d=h('details',null,h('summary',null,h('b',null,fd(r.fecha)),' · Ventas '+fm(vd(r))+' · ',h('span',{class:r.dif<0?'badt':'okt',textContent:r.dif===0?'Cuadró':fm(r.dif)})));
+ d.append(h('h3',null,'Ventas'),trow('Pagos en efectivo',fm(r.ef)),trow('Nequi',fm(r.ne)),trow('Daviplata',fm(r.da)),trow('Tarjeta',fm(r.ta)),trow('Ventas del día',fm(vd(r))));
  (r.ccs||[]).forEach(c=>{d.append(h('h3',null,'CC · '+(c.cli||'Sin nombre')),trow('Cantidad entregada',String(c.cant||0)),trow('Venta',fm(c.val)));(c.ab||[]).forEach(a=>d.append(trow('Abono · '+a.m,fm(a.v))));if(c.com)d.append(h('div',{class:'mu',textContent:'“'+c.com+'”'}))});
  d.append(h('h3',null,'Billetes'));DEN.forEach(n=>{if(r.bill&&r.bill[n])d.append(trow(fm(n)+' × '+r.bill[n],fm(n*r.bill[n])))});
  d.append(trow('Monedas',fm(r.mon)),h('h3',null,'Caja inicial'),trow('Base',fm(r.base)),trow('Monedas del cierre anterior',fm(r.ant)),trow('Caja inicial total',fm(r.caja)));
@@ -211,8 +220,8 @@ function det(r){
  d.append(h('h3',null,'Totales'),trow('Total esperado',fm(r.teoria)),trow('Total contado',fm(r.real)),trow('Diferencia',fm(r.dif)),h('div',{class:'mu',style:'margin-top:8px',textContent:'Guardado el '+new Date(r.ts).toLocaleString('es-CO')}));
  return d}
 function csv(l){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
- const rows=[['Fecha','Ventas','Efectivo','Nequi','Daviplata','Tarjeta','CC','Otros','Billetes','Monedas','Caja inicial','Total esperado','Total contado','Diferencia',...AN.map(x=>x[1])]];
- l.slice().sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(r=>rows.push([r.fecha,r.ventas,r.ef,r.ne,r.da,r.ta,cct(r),oto(r),sum(DEN.map(n=>n*((r.bill||{})[n]||0))),r.mon,r.caja,r.teoria,r.real,r.dif,...AN.map(x=>(r.an||{})[x[0]]||0)]));
+ const rows=[['Fecha','Ventas del día','Efectivo','Nequi','Daviplata','Tarjeta','CC','Otros','Billetes','Monedas','Caja inicial','Total esperado','Total contado','Diferencia',...AN.map(x=>x[1])]];
+ l.slice().sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(r=>rows.push([r.fecha,vd(r),r.ef,r.ne,r.da,r.ta,cct(r),oto(r),sum(DEN.map(n=>n*((r.bill||{})[n]||0))),r.mon,r.caja,r.teoria,r.real,r.dif,...AN.map(x=>(r.an||{})[x[0]]||0)]));
  h('a',{href:URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(q).join(';')).join('\n')],{type:'text/csv'})),download:'cierres.csv'}).click()}
 async function entrar(pin){const m=$('lm');m.textContent='Verificando…';
  try{const rol=await rpc('rol',{p:pin});
