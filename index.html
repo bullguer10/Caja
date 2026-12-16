@@ -97,7 +97,8 @@ const cardBal=c=>(c.val||0)-sum(c.ab.map(a=>a.v||0));
 const billTot=()=>sum(DEN.map(d=>d*(s.bill[d]||0)));
 const otrosTot=()=>sum(s.otros.map(o=>o.v||0));
 function prevRec(){const l=[...recs].sort((a,b)=>a.fecha<b.fecha?1:-1);return (s.fecha&&l.find(r=>r.fecha<s.fecha))||(!s.fecha?l[0]:null)||null}
-function dirty(){confirmOv=false;if($('res'))$('res').hidden=true;live()}
+let unsaved=false;
+function dirty(){confirmOv=false;unsaved=true;try{localStorage.setItem('draft',JSON.stringify(s,(k,v)=>k[0]==='_'?undefined:v))}catch(e){}if($('res'))$('res').hidden=true;live()}
 function live(){
  const bt=$('bt');if(bt)bt.textContent=fm(billTot());
  DEN.forEach(d=>{const e=$('d'+d);if(e)e.textContent=fm(d*(s.bill[d]||0))});
@@ -166,12 +167,24 @@ const AN=[['ham','Hamburguesas vendidas'],['per','Perros vendidos'],['sal','Salc
 const SB_URL='https://valiytnjtijvlczlvgmn.supabase.co',SB_KEY='sb_publishable_MqdOuFltC6eQbFoUQIXjfw_eWlI27Gl';
 let PIN='';
 async function rpc(fn,b){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+function done(f){unsaved=false;try{localStorage.removeItem('draft')}catch(e){}
+ s=fresh();const el=$('form');el.textContent='';scrollTo(0,0);
+ el.append(h('section',{style:'text-align:center;padding:28px 16px'},
+  h('div',{style:'width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--ok);color:var(--bg);display:grid;place-items:center;font-size:3rem;font-weight:700',textContent:'✓'}),
+  h('h2',{style:'font-size:1.25rem'},'Cierre de caja del '+fd(f)+' guardado exitosamente'),
+  h('div',{class:'mu',style:'margin-bottom:16px',textContent:'El formulario quedó limpio.'}),
+  h('button',{class:'p',textContent:'Registrar un nuevo cierre',onclick:()=>{build();scrollTo(0,0)}}),
+  h('button',{style:'width:100%;margin-top:10px;padding:14px',textContent:'Salir',onclick:()=>{try{localStorage.removeItem('pin')}catch(e){}location.reload()}})))}
+function restore(){try{const d=JSON.parse(localStorage.getItem('draft')||'null');
+ if(!d||fechas.has(d.fecha))return;
+ s=Object.assign(fresh(),d);build();unsaved=true;
+ $('form').prepend(h('section',{class:'bal ok',style:'display:flex;gap:10px;align-items:center;justify-content:space-between'},h('span',null,'Recuperamos el cierre que no alcanzaste a guardar.'),h('button',{textContent:'Empezar de cero',onclick:()=>{if(confirm('¿Borrar lo que llevabas y empezar de cero?')){try{localStorage.removeItem('draft')}catch(e){}unsaved=false;s=fresh();build()}}})))}catch(e){}}
 async function save(v,t,r,d){
  const b=$('sv');b.disabled=true;b.textContent='Guardando…';
  const rec={fecha:s.fecha,base:s.base,ant:s.ant,ef:s.ef,ne:s.ne,da:s.da,ta:s.ta,ccs:s.ccs.map(c=>({cli:c.cli,cant:c.cant,val:c.val,ab:c.ab,com:c.com})),bill:s.bill,mon:s.mon,caja:s.caja,otros:s.otros,an:s.an,ventas:v,teoria:t,real:r,dif:d,ts:Date.now()};
  try{await rpc('guardar_cierre',{p:PIN,f:rec.fecha,m:rec.mon,d:rec});
   recs.push({fecha:rec.fecha,mon:rec.mon});fechas.add(rec.fecha);
-  $('res').textContent='';$('res').append(h('div',{class:'big ok',textContent:'✓ Cierre del '+fd(rec.fecha)+' guardado'}),h('button',{class:'p',textContent:'Nuevo cierre',onclick:()=>{s=fresh();build();scrollTo(0,0)}}))
+  done(rec.fecha)
  }catch(e){try{recs=await rpc('fechas_cerradas',{p:PIN});fechas=new Set(recs.map(x=>x.fecha))}catch(z){}
   if(fechas.has(rec.fecha)){live();calc()}else{b.disabled=false;b.textContent='No se pudo guardar. Intenta de nuevo'}}}
 function tab(n){$('form').hidden=n!==1;$('reg').hidden=n!==2;$('dash').hidden=n!==3;[1,2,3].forEach(i=>$('t'+i).className=n===i?'on':'');if(n>1&&!full.length)loadReg()}
@@ -230,7 +243,7 @@ async function entrar(pin){const m=$('lm');m.textContent='Verificando…';
   recs=await rpc('fechas_cerradas',{p:PIN});fechas=new Set(recs.map(r=>r.fecha));
   $('lock').hidden=true;$('tabs').hidden=!isEd;$('form').hidden=false;
   $('mode').textContent=isEd?'Sesión de socio · ':'Sesión de caja · ';
-  $('mode').append(h('a',{href:'#',textContent:'Salir',onclick:e=>{e.preventDefault();try{localStorage.removeItem('pin')}catch(z){}location.reload()}}));live()
+  $('mode').append(h('a',{href:'#',textContent:'Salir',onclick:e=>{e.preventDefault();try{localStorage.removeItem('pin')}catch(z){}location.reload()}}));restore();live()
  }catch(e){m.textContent='No se pudo conectar. Revisa la conexión a internet.'}}
 function init(){$('form').hidden=true;
  if(SB_URL.includes('PEGA')){$('lm').textContent='Falta configurar la conexión (ver LEEME).';return}
@@ -238,6 +251,9 @@ function init(){$('form').hidden=true;
  [1,2,3].forEach(i=>$('t'+i).onclick=()=>tab(i));
  let p=null;try{p=localStorage.getItem('pin')}catch(e){}if(p)entrar(p)}
 s=fresh();build();init();
+addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue=''}});
+history.pushState({a:1},'');
+addEventListener('popstate',()=>{if(unsaved&&!confirm('Tienes un cierre sin guardar. Si sales ahora podrías perder lo que llevas. ¿Quieres salir?')){history.pushState({a:1},'');return}history.back()});
 setTimeout(()=>{$('sp').classList.add('out');setTimeout(()=>$('sp').remove(),500)},1800);
 </script>
 </body>
